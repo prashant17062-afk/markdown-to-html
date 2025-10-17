@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown to HTML Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {},
+            },
+            plugins: [
+                require('@tailwindcss/typography'),
+            ],
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+    <div class="container mx-auto px-4 py-8 md:px-6 lg:px-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-indigo-700 leading-tight mb-4">
+                Markdown Renderer
+            </h1>
+            <p class="text-xl text-gray-600">
+                Dynamically converting <code>input.md</code> to HTML with Marked.js and Tailwind CSS.
+            </p>
+        </header>
+
+        <main class="bg-white rounded-xl shadow-lg p-6 sm:p-8 lg:p-10">
+            <div id="markdown-output" class="prose max-w-none prose-indigo">
+                <p class="text-center text-gray-500 animate-pulse">Loading Markdown content...</p>
+            </div>
+        </main>
+
+        <footer class="text-center text-gray-500 mt-12 text-sm">
+            Powered by Marked.js and Tailwind CSS. &copy; 2023
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('input.md')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch input.md: HTTP status ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(markdownText => {
+                    const markdownOutput = document.getElementById('markdown-output');
+                    markdownOutput.innerHTML = marked.parse(markdownText);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const markdownOutput = document.getElementById('markdown-output');
+                    markdownOutput.innerHTML = `
+                        <div class="text-center text-red-600 bg-red-50 p-4 rounded-md">
+                            <p class="font-semibold mb-2">Error loading content:</p>
+                            <p>${error.message}</p>
+                            <p class="mt-4 text-sm text-red-500">Please ensure 'input.md' is in the same directory.</p>
+                        </div>
+                    `;
+                });
+        });
+    </script>
+</body>
+</html>
